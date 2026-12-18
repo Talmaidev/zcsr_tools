@@ -1,6 +1,6 @@
 # zcsr_tools
 
-Version: 1.0.0. The `main` branch is the canonical history.
+Version: 1.0.0 (internal). The `main` branch is the canonical history; no release tag is currently published.
 
 `zcsr_tools` is the **game-essential popular toolchain** (a developer tool
 layer), not a product entry, not a window host, and not the UI component
