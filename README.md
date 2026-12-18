@@ -2,18 +2,26 @@
 
 Version: 1.0.0. The `main` branch is the canonical history.
 
-`zcsr_tools` is a **developer tool layer**, not a product entry and not a
-window host. It contains reusable tool code and one domain pack. The runtime
-host owns the OS window and main loop; the editor workspace owns authoring UI.
+`zcsr_tools` is the **game-essential popular toolchain** (a developer tool
+layer), not a product entry, not a window host, and not the UI component
+manager. It contains reusable domain-agnostic tools, one domain pack, and the
+offline asset pipeline. The runtime host owns the OS window and main loop; the
+editor workspace owns authoring UI; `UIM` owns the smallest essential core
+mainstream components and presets (including basic geometry presets). Tools
+consume UIM presets and engine APIs rather than duplicating their identities,
+defaults, or formulas.
 
 This README uses these words with exactly one meaning:
 
-- **tool layer**: reusable non-product code that a game or editor may link.
+- **game-essential popular toolchain**: reusable non-product tools that a game
+  or editor may link for common production work (pathfinding, flow fields,
+  spatial queries, profiling, debug draw, offline asset preparation).
 - **domain pack**: code for one game family, for example tower defense.
+- **asset pipeline**: offline recipe-to-runtime artifact preparation; it is
+  not a runtime renderer and not a second preset catalog.
 - **2.5D workspace reference**: a fixed demonstration of floor, wall and box
-  geometry. It is not a general scene authoring system.
-- **scene authoring**: the future document, command and serialization layer for
-  a 2.5D scene. It is not present in this repository yet.
+  geometry. It is not a general scene authoring system and owns no scene
+  document, commands or serialization layer.
 
 ## common/
 
@@ -59,7 +67,7 @@ instance names in `common/`; no dependency on `tower_defense/`.
 
 - 新塔防游戏：按需同时链接 `zcsr_tower_defense` 和 `zcsr_game_two_dimensional`；两个模块独立，不强制一条链，也不互相包装。
 - 新非塔防游戏：只链接需要的 `common` 工具，不引入塔防层。
-- PVZ：`pvz_input_map` 和 `pvz_sim` 直接调用 `zcsr_game_two_dimensional` 的网格坐标、占用、格子中心；lane 限制调用 `zcsr_tower_defense_lane_clamp`，波次调用 `zcsr_tower_defense_wave_schedule`。PVZ 不再保留自己的格子除法、占用检查、lane clamp 或 `next_wave < wave_count` 循环。
+- 调用方：网格坐标、占用与格子中心由 `zcsr_game_two_dimensional` 提供；lane 限制调用 `zcsr_tower_defense_lane_clamp`，波次调度调用 `zcsr_tower_defense_wave_schedule`。工具层不复制调用方产品的格子除法、占用检查或波次循环。
 
 `tests/check_layer_boundary.cmake` 会在 CTest 中检查目录边界，防止后续把实例逻辑塞回通用层。`zcsr_bench` 只负责采样和 p50/p95/p99 报表，不是发布性能结论；跨引擎对比必须使用同一热机、同分辨率、同资产的单一控制变量表。
 

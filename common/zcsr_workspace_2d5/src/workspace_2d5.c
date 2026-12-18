@@ -1,11 +1,11 @@
-/* integration/testmain.c — minimal 2.5D debug slice (Geometry Proof v1 runtime).
+/* workspace_2d5.c — fixed 2.5D light workspace demonstration.
  * World: X east, Y south, Z up, ground z=0. Projection = GAME SHEAR (contract C):
  *   screen_x = (x-cam)*ppu + w/2 ; screen_y = (y-cam)*ppu + h/2 - z*k*ppu
  * Scene: floor, ONE real-height receiving wall (vertical face, real 3D pixels),
  * ONE box footprint 2<=x<=3, -0.5<=y<=0.5, H=2, ONE movable 3D point light
  * (mouse = x/y, W/S = z). Shadows = per-pixel segment-vs-prism (ray_shadows).
  * Debug insets show the G-buffer Position and Normal channels directly.
- * The four Geometry Proof occlusion cases are checked host-side at init. */
+ * The occlusion cases are checked host-side at init. */
 #include "zcsr_runtime_shell.h"
 #include "zcsr/gl_render.h"
 #include "zcsr/input.h"
@@ -28,7 +28,7 @@
 
 extern void zcsr_runtime_shell_get_mouse_position(int* x, int* y);
 
-/* ---- world constants (Geometry Proof scene) ---- */
+/* ---- world constants (demo scene) ---- */
 #define BOX_MIN_X 2.0f
 #define BOX_MAX_X 3.0f
 #define BOX_MIN_Y (-0.5f)
@@ -555,7 +555,7 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
     opt.gain = 3.0f;
     opt.light_scale_pct = 50;
     opt.bloom = false;
-    opt.ray_shadows = true; /* Geometry Proof semantics */
+    opt.ray_shadows = true; /* ray-shadow semantics */
     if (!zcsr_light2d_set_options(s->ctx, &opt)) {
         fprintf(stderr, "FAIL: options rejected\n");
         return false;
