@@ -15,6 +15,14 @@ runtime renderer and not a game asset table.
   and manifest rows. The consumer supplies manifest path, header and prefixes.
 - `atlas.py`: pack ANIM strips into atlas pages and write an atlas manifest.
   The consumer supplies manifest paths and header.
+- `mesh_convert.py`: offline converter for external 3D models (OBJ / glTF /
+  GLB) into the engine minimal mesh format `*.zcmesh` (32-byte
+  `zcsr_gl_3d_vertex` records: position, normal, UV) plus a small pure-stdlib
+  software-rasterized preview PNG. It only carries geometry + normal + UV;
+  materials, textures, skins, animations and Draco-compressed meshes are
+  rejected or ignored. The engine itself never imports OBJ/glTF/GLB; it
+  consumes the baked `.zcmesh` payload. Pure Python 3.13 standard library,
+  no third-party dependencies.
 
 ## Boundary
 
