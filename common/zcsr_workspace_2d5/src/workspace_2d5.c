@@ -47,7 +47,7 @@ extern void zcsr_runtime_shell_get_mouse_position(int* x, int* y);
 
 typedef struct {
     zcsr_light2d_ctx* ctx;
-    zcsr_camera cam;
+    zcsr_camera_2_5d cam;
     unsigned int dbg_prog;  /* G-buffer channel inspector */
     unsigned int dbg_vao, dbg_vbo;
     int dbg_loc_pos, dbg_loc_nrm, dbg_loc_light, dbg_loc_dst;
@@ -300,10 +300,10 @@ static unsigned int link_program(const char* tag, const char* vs, const char* fs
 static void project(const light_state* s, int cw, int ch,
                     float wx, float wy, float wz, float* sx, float* sy)
 {
-    /* 使用 zcsr_camera_world_to_px() 避免重复实现；cw/ch 属于旧接口兼容参数。 */
+    /* 使用 zcsr_camera_2_5d_world_to_px() 避免重复实现；cw/ch 属于旧接口兼容参数。 */
     (void)cw;
     (void)ch;
-    zcsr_camera_world_to_px(&s->cam, wx, wy, wz, sx, sy);
+    (void)zcsr_camera_2_5d_world_to_px(&s->cam, wx, wy, wz, sx, sy);
 }
 
 /* One world-space quad. HIGH: submitted through the PUBLIC l2d_geo API
@@ -364,7 +364,7 @@ static void draw_scene(light_state* s, zcsr_gl_renderer* r, int cw, int ch,
         zcsr_gl_flush(r);
     } else {
         /* one begin/end pair around all faces; ascending shear-key order */
-        if (!zcsr_gl_l2d_geo_begin(r, &s->cam)) {
+        if (!zcsr_gl_l2d_geo_begin_2_5d(r, &s->cam)) {
             fprintf(stderr, "FAIL: l2d_geo_begin\n");
             return;
         }
@@ -535,7 +535,10 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
     float ppu_y = (float)ch / scene_h;
     float ppu = (ppu_x < ppu_y) ? ppu_x : ppu_y;
 
-    zcsr_camera_init(&s->cam, cw, ch, 4.0f, 0.0f, ppu, SHEAR_DEFAULT);
+    if (!zcsr_camera_2_5d_init(&s->cam, cw, ch, 4.0f, 0.0f, ppu, SHEAR_DEFAULT)) {
+        fprintf(stderr, "FAIL: camera init\n");
+        return false;
+    }
     /* 视角高度可调：SHEAR_DEFAULT=0.5 等于俯仰 63.4 度（偏高的调试视角）。
      * 真实游戏常要压低到 50-55 度，ZCSR_VIEW_PITCH 直接给角度。 */
     {
@@ -544,11 +547,14 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
             char* end;
             double v = strtod(pv, &end);
             if (end && *end == '\0' && v > 0.0 && v < 90.0) {
-                zcsr_camera_set_pitch_deg(&s->cam, (float)v);
+                (void)zcsr_camera_2_5d_set_pitch_deg(&s->cam, (float)v);
             }
         }
     }
-    zcsr_light2d_set_camera(s->ctx, &s->cam);
+    if (!zcsr_light2d_set_camera_2_5d(s->ctx, &s->cam)) {
+        fprintf(stderr, "FAIL: camera binding rejected\n");
+        return false;
+    }
 
     opt.shadows = true;
     opt.normals = true;
@@ -664,7 +670,7 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
     lz = s->light_z;
 
     if (cw != s->last_cw || ch != s->last_ch) {
-        zcsr_camera_set_viewport(&s->cam, cw, ch);
+        (void)zcsr_camera_2_5d_set_viewport(&s->cam, cw, ch);
         if (zcsr_light2d_resize(s->ctx, cw, ch)) {
             s->last_cw = cw;
             s->last_ch = ch;
@@ -683,8 +689,10 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
         s->last_mouse_x = raw_mouse_x;
         s->last_mouse_y = raw_mouse_y;
         if (s->mouse_seen) {
-            zcsr_camera_px_to_world(&s->cam, (float)raw_mouse_x, (float)raw_mouse_y,
-                                    &lx, &ly);
+            (void)zcsr_camera_2_5d_px_to_world_ground(&s->cam,
+                                                      (float)raw_mouse_x,
+                                                      (float)raw_mouse_y,
+                                                      &lx, &ly);
         }
     }
 
@@ -824,7 +832,7 @@ bool zcsr_light2d_module_set_scene(int effects, float view_distance) {
     if (view_distance > 100.0f) view_distance = 100.0f;
     g_light.effects_quality = effects != 0;
     g_light.view_distance = view_distance;
-    zcsr_camera_set_zoom(&g_light.cam, 30.0f - 0.15f * view_distance);
+    g_light.cam.px_per_unit = 30.0f - 0.15f * view_distance;
     return true;
 }
 
@@ -850,12 +858,12 @@ bool zcsr_light2d_module_set_render_options(int shadows, int light_scale_pct,
 bool zcsr_light2d_module_set_fov_deg(float fov_deg) {
     if (fov_deg < 30.0f) fov_deg = 30.0f;
     if (fov_deg > 150.0f) fov_deg = 150.0f;
-    zcsr_camera_set_pitch_deg(&g_light.cam, 63.4f + (90.0f - fov_deg) * 0.3f);
+    (void)zcsr_camera_2_5d_set_pitch_deg(&g_light.cam, 63.4f + (90.0f - fov_deg) * 0.3f);
     return true;
 }
 
 float zcsr_light2d_module_get_pitch_deg(void) {
-    return zcsr_camera_get_pitch_deg(&g_light.cam);
+    return zcsr_camera_2_5d_get_pitch_deg(&g_light.cam);
 }
 
 void light2d_module_init(void)
@@ -865,14 +873,15 @@ void light2d_module_init(void)
     g_light.light_z = LIGHT_Z_DEFAULT;
     g_light.effects_quality = 1;
     g_light.view_distance = 100.0f;
-    zcsr_camera_init(&g_light.cam, 1280, 800, 4.0f, 0.0f, PPU_DEFAULT, SHEAR_DEFAULT);
+    (void)zcsr_camera_2_5d_init(&g_light.cam, 1280, 800, 4.0f, 0.0f,
+                                PPU_DEFAULT, SHEAR_DEFAULT);
     {
         const char* pv = getenv("ZCSR_VIEW_PITCH");
         if (pv && pv[0]) {
             char* end;
             double v = strtod(pv, &end);
             if (end && *end == '\0' && v > 0.0 && v < 90.0) {
-                zcsr_camera_set_pitch_deg(&g_light.cam, (float)v);
+                (void)zcsr_camera_2_5d_set_pitch_deg(&g_light.cam, (float)v);
             }
         }
     }
