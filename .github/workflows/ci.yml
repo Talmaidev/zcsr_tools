@@ -1,0 +1,58 @@
+# Continuous integration for zcsr_tools: configure + build + CTest on Linux.
+# Tools consume the engine through its CMake targets; the engine, runtime and UIM
+# repos are checked out as sibling directories so the default CMake paths
+# resolve. No engine module .c is compiled into a tool executable.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+env:
+  ZCSR_OWNER: ${{ github.repository_owner }}
+
+jobs:
+  linux:
+    name: Linux (GCC, Release, headless)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out engine
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ZCSR_OWNER }}/zero-coupling-signal-router
+          path: zero-coupling-signal-router
+
+      - name: Check out runtime
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ZCSR_OWNER }}/zcsr_runtime
+          path: zcsr_runtime
+
+      - name: Check out UIM
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ZCSR_OWNER }}/UIM
+          path: UIM
+
+      - name: Check out tools
+        uses: actions/checkout@v4
+        with:
+          path: zcsr_tools
+
+      - name: Install minimal build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential g++ cmake pkg-config libgl1-mesa-dev
+
+      - name: Configure tools (out-of-tree)
+        run: >-
+          cmake -S zcsr_tools -B ${{ runner.temp }}/zcsr-tools-build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=gcc
+
+      - name: Build
+        run: cmake --build ${{ runner.temp }}/zcsr-tools-build --parallel
+
+      - name: CTest
+        run: ctest --test-dir ${{ runner.temp }}/zcsr-tools-build --output-on-failure

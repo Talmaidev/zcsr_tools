@@ -48,9 +48,12 @@ not force another tool target.
   its demo shell consumes the runtime host.
 - `zcsr_asset_pipeline`: game-agnostic offline asset pipeline. It parses
   compiled reanim definitions, composes layers from recipe data, bakes GIF
-  sources into strips and packs strips into atlas pages. It is a tool module,
-  not a runtime renderer; the consuming game supplies recipes, paths and
-  manifest headers.
+  sources into strips, packs strips into atlas pages, and converts external 3D
+  models (OBJ/glTF/GLB) into the engine minimal mesh format `*.zcmesh` via
+  `mesh_convert.py` (geometry + normal + UV only; materials, textures, skins,
+  animations and Draco-compressed meshes are rejected or ignored). It is a
+  tool module, not a runtime renderer; the consuming game supplies recipes,
+  paths and manifest headers.
 
 Constraint: no `tower_defense`, `pvz`, `plant`, `zombie`, `sun` or other domain
 instance names in `common/`; no dependency on `tower_defense/`.

@@ -11,3 +11,8 @@ scope
 - tower_defense
 - overlay
 - tests
+
+2026-12-20
+- add a Linux CI workflow (configure + build + CTest, sibling engine/runtime/UIM checkouts)
+- README: document the `mesh_convert.py` OBJ/glTF/GLB-to-`.zcmesh` converter in the asset pipeline
+- workspace_2d5 demo: drop the Light2D SPOT demo block to match the engine's fail-closed SPOT removal
