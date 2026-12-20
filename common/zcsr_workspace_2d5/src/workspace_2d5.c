@@ -741,33 +741,8 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
         }
     }
 
-    /* SPOT demo (HIGH only): a bright cyan cone aimed straight down onto the
-     * open southern floor, showing a bright inner core and a soft penumbra
-     * ring. The footprint stays clear of the two gpu_shadow probes.
-     * Point falloff still applies; the cone gates it. */
-    if (s->quality == (int)ZCSR_LIGHT_QUALITY_HIGH) {
-        zcsr_light spot;
-        memset(&spot, 0, sizeof(spot));
-        spot.x = 0.0f;
-        spot.y = -1.0f;
-        spot.height = 3.0f;
-        spot.radius = 6.0f;
-        spot.decay = 0.5f;
-        spot.dir_x = 0.0f;
-        spot.dir_y = 0.0f;
-        spot.dir_z = -1.0f;
-        spot.inner_angle = 0.20f;
-        spot.outer_angle = 0.45f;
-        spot.type = ZCSR_LIGHT_SPOT;
-        spot.r = 0.35f;
-        spot.g = 0.8f;
-        spot.b = 1.0f;
-        spot.a = 2.5f;
-        if (!zcsr_light2d_add_light(s->ctx, &spot)) {
-            /* non-fatal: skip the demo rather than leave the lighting phase stuck */
-            fprintf(stderr, "WARN: spot light rejected, skipping\n");
-        }
-    }
+    /* The former SPOT demo block was removed: Light2D SPOT is not part of the
+     * v1 light contract and zcsr_light2d_add_light rejects it fail-closed. */
 
     if (!zcsr_light2d_end_lighting(s->ctx)) {
         fprintf(stderr, "FAIL: end lighting\n");
