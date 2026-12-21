@@ -4,6 +4,9 @@ cmake_minimum_required(VERSION 3.16)
 # Same layout guard as zero-coupling-signal-router. CMake 3.16 compatible
 # (file(TO_CMAKE_PATH), no cmake_path): in-source / in-repo build directories
 # are refused at configure time so the source tree stays free of build output.
+# Agreed layout: <build-root>/<repo>/<preset>. The default build root derived
+# from the checkout is <checkout-parent>/build/zcsr, so the default tree is
+# build/zcsr/zcsr_tools/<preset>.
 if(CMAKE_BINARY_DIR)
   file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" _zcsr_guard_src)
   file(TO_CMAKE_PATH "${CMAKE_BINARY_DIR}" _zcsr_guard_bin)
@@ -30,19 +33,19 @@ if(CMAKE_BINARY_DIR)
   if(_zcsr_guard_in_repo)
     get_filename_component(_zcsr_repo_name "${CMAKE_CURRENT_SOURCE_DIR}" NAME)
     get_filename_component(_zcsr_default_build_root
-      "${CMAKE_CURRENT_SOURCE_DIR}/../../build" ABSOLUTE)
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../build/zcsr" ABSOLUTE)
     message(FATAL_ERROR
       "In-repo build directory refused by ZCSR build-layout guard.\n"
       "  CMAKE_SOURCE_DIR = ${CMAKE_SOURCE_DIR}\n"
       "  CMAKE_BINARY_DIR = ${CMAKE_BINARY_DIR}\n"
       "\n"
       "Build trees must live outside the source tree; the checkout must stay clean.\n"
-      "Use any absolute out-of-tree build directory. The portable default is:\n"
-      "  ${_zcsr_default_build_root}/zcsr/${_zcsr_repo_name}/<preset>\n"
+      "The agreed layout is <build-root>/<repo>/<preset>. The default build root\n"
+      "derived from the checkout is <checkout-parent>/build/zcsr, so the default is:\n"
+      "  ${_zcsr_default_build_root}/${_zcsr_repo_name}/<preset>\n"
       "\n"
       "Example:\n"
-      "  cmake -S . -B \"${_zcsr_default_build_root}/zcsr/${_zcsr_repo_name}/win-msvc\"\n"
-      "  cmake -S . -B \"${_zcsr_default_build_root}/zcsr/${_zcsr_repo_name}/linux-gcc\"\n"
+      "  cmake -S . -B \"${_zcsr_default_build_root}/${_zcsr_repo_name}/main\"\n"
       "\n"
       "Pass -B explicitly (or set ZCSR_BUILD_ROOT in your own wrapper) to use\n"
       "another out-of-tree root.\n")
@@ -105,8 +108,10 @@ set(ZCSR_TOOL_TARGETS
   zcsr_profiler
   zcsr_tower_defense)
 # zcsr_workspace_2d5 is a fixed 2.5D reference/demo that consumes the runtime
-# shell. It is built and tested here, but it is not a self-contained installed
-# package target; exporting it without Runtime/UIM targets leaves unresolved
+# shell ABI and engine targets. Its demo object is compiled into the archive,
+# but no test here links it: the contract test pulls only the classify/apply
+# object. The target is excluded from the install/export package; linking the
+# archive without the runtime shell and engine targets leaves unresolved
 # symbols for downstream consumers.
 install(TARGETS ${ZCSR_TOOL_TARGETS}
   EXPORT zcsr_toolsTargets

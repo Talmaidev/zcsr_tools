@@ -21,8 +21,23 @@ runtime renderer and not a game asset table.
   software-rasterized preview PNG. It only carries geometry + normal + UV;
   materials, textures, skins, animations and Draco-compressed meshes are
   rejected or ignored. The engine itself never imports OBJ/glTF/GLB; it
-  consumes the baked `.zcmesh` payload. Pure Python 3.13 standard library,
-  no third-party dependencies.
+  consumes the baked `.zcmesh` payload. The pipeline uses the Python standard
+  library only, with no third-party dependencies; it was developed and tested
+  on Python 3.13.
+
+## Usage
+
+Convert a mesh with the package on `PYTHONPATH` (run from the repository
+checkout):
+
+```sh
+PYTHONPATH=common python3 -m zcsr_asset_pipeline.mesh_convert model.obj \
+  -o build/model.zcmesh --preview build/model.png --size 256
+```
+
+The input is an OBJ, glTF or GLB file; `-o` selects the output `.zcmesh` path.
+`--preview` writes a best-effort preview PNG and `--size` sets its square canvas
+(default 256); the preview does not affect the baked `.zcmesh`.
 
 ## Boundary
 
