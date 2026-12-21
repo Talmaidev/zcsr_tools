@@ -12,19 +12,19 @@ scope
 - overlay
 - tests
 
-2026-12-20
-- add a Linux CI workflow (configure + build + CTest, sibling engine/runtime checkouts)
-- README: document the `mesh_convert.py` OBJ/glTF/GLB-to-`.zcmesh` converter in the asset pipeline
-- workspace_2d5 demo: drop the Light2D SPOT demo block to match the engine's fail-closed SPOT removal
-
-2026-12-21
-- CTest: register the asset pipeline Python tests; Python3 is optional, and a missing interpreter registers an explicit SKIP instead of counting as a pass; Linux CI installs python3
-- workspace_2d5: declare the runtime shell ABI and engine header dependencies, and link the contract test against the archive instead of recompiling `light_key_contract.c`
-- README: add Build/Requirements/Dependencies and the out-of-tree build/test commands
-- overlay: correct the backend comment and document that Linux/Wayland has no overlay backend in v1
-
 2026-12-22
 - README: state the integrated CMake 3.21+ requirement, the inherited Android baseline (this repo has no Android target, NDK build or CI), the caller-filled bench series, the actual wave-schedule API, and the `<build-root>/<repo>/<preset>` build-tree layout
 - workspace_2d5: document that only the contract object is exercised by CTest; the demo object's link closure is resolved by the host process
 - mesh_convert: add the CLI invocation to both READMEs; state the pipeline is standard-library only, developed and tested on Python 3.13
 - CI: drop the unnecessary UIM checkout and g++, run headless with `ZCSR_LINUX_WINDOW_BACKEND=none` and `ZCSR_AUDIO_BACKEND=none`, keep python3 for the Python CTest
+- CTest: register the asset pipeline Python tests; Python3 is optional, and a missing interpreter registers an explicit SKIP instead of counting as a pass; Linux CI installs python3
+- workspace_2d5: declare the runtime shell ABI and engine header dependencies, and link the contract test against the archive instead of recompiling `light_key_contract.c`
+- README: add Build/Requirements/Dependencies and the out-of-tree build/test commands
+- overlay: correct the backend comment and document that Linux/Wayland has no overlay backend in v1
+
+2026-12-21
+- add a Linux CI workflow (configure + build + CTest, sibling engine/runtime checkouts)
+- workspace_2d5 demo: drop the Light2D SPOT demo block to match the engine's fail-closed SPOT removal
+
+2026-12-19
+- README: document the `mesh_convert.py` OBJ/glTF/GLB-to-`.zcmesh` converter in the asset pipeline
