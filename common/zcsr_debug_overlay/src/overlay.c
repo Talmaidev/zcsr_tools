@@ -1,5 +1,7 @@
 /* zcsr_tools / zcsr_debug_overlay — native debug overlay window.
- * GDI/X11/Cocoa only (no GL/DX/Vulkan). Target: single frame render < 1ms. */
+ * GDI (Windows) / Cocoa (macOS) only, no GL/DX/Vulkan. Linux/Wayland has no
+ * overlay backend in v1: render and pointer hooks are no-ops there.
+ * Target: single frame render < 1ms. */
 #include "overlay.h"
 
 #include <stddef.h>
