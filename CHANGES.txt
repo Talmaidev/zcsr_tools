@@ -16,3 +16,9 @@ scope
 - add a Linux CI workflow (configure + build + CTest, sibling engine/runtime/UIM checkouts)
 - README: document the `mesh_convert.py` OBJ/glTF/GLB-to-`.zcmesh` converter in the asset pipeline
 - workspace_2d5 demo: drop the Light2D SPOT demo block to match the engine's fail-closed SPOT removal
+
+2026-12-21
+- CTest: register the asset pipeline Python tests; Python3 is optional, and a missing interpreter registers an explicit SKIP instead of counting as a pass; Linux CI installs python3
+- workspace_2d5: declare the runtime shell ABI and engine header dependencies, drop the unused UIM page-manager include, and link the contract test against the archive instead of recompiling `light_key_contract.c`
+- README: add Build/Requirements/Dependencies, state the CMake baseline (standalone 3.16; integrated with the engine 3.21+) and the out-of-tree build/test commands
+- overlay: correct the backend comment and document that Linux/Wayland has no overlay backend in v1

@@ -40,12 +40,16 @@ not force another tool target.
 - `zcsr_bench`: CPU/GPU/custom sample series and p50/p95/p99 report.
 - `zcsr_profiler`: fixed-window FPS, counters and p95 HUD.
 - `zcsr_debug_overlay`: developer-only standalone debug view. It is not loaded
-  into the product runtime and never becomes a second product window.
+  into the product runtime and never becomes a second product window. Windows
+  (GDI) and macOS (Cocoa) provide a backend; Linux/Wayland has no overlay
+  backend in v1, so render and pointer hooks are no-ops there.
 - `zcsr_debug_draw`: debug primitive command buffer.
 - `zcsr_workspace_2d5`: fixed 2.5D light workspace reference. It is not scene
-  authoring and it is not linked by the editor today. It is built and tested in
-  this repository but is not exported by the `zcsr_tools` install package because
-  its demo shell consumes the runtime host.
+  authoring and it is not linked by the editor today. Its demo module consumes
+  the runtime shell host together with the engine Light2D/renderer targets; it
+  is built and tested in this repository but is not exported by the `zcsr_tools`
+  install package, because those link-time dependencies are resolved by the
+  host process that links the module.
 - `zcsr_asset_pipeline`: game-agnostic offline asset pipeline. It parses
   compiled reanim definitions, composes layers from recipe data, bakes GIF
   sources into strips, packs strips into atlas pages, and converts external 3D
@@ -73,6 +77,46 @@ instance names in `common/`; no dependency on `tower_defense/`.
 - 调用方：网格坐标、占用与格子中心由 `zcsr_game_two_dimensional` 提供；lane 限制调用 `zcsr_tower_defense_lane_clamp`，波次调度调用 `zcsr_tower_defense_wave_schedule`。工具层不复制调用方产品的格子除法、占用检查或波次循环。
 
 `tests/check_layer_boundary.cmake` 会在 CTest 中检查目录边界，防止后续把实例逻辑塞回通用层。`zcsr_bench` 只负责采样和 p50/p95/p99 报表，不是发布性能结论；跨引擎对比必须使用同一热机、同分辨率、同资产的单一控制变量表。
+
+## Build
+
+Requirements: C17 and CMake. `zcsr_tools` alone configures with CMake 3.16;
+when the engine/runtime sibling checkouts are brought into this build, the
+engine repository itself requires CMake 3.21+, so an integrated build needs
+CMake 3.21 or newer.
+
+The tool layer maintains only the current mainstream baseline: Windows 10+,
+macOS 15+, Android 13+ (API 33+), Linux 2026 / SteamOS current PC baseline. The
+first-party tool code carries no compatibility gate for older systems.
+
+### Dependencies
+
+- Engine repository (`zero-coupling-signal-router`): renderer, Light2D, input,
+  sprite and contract headers, consumed through its CMake targets.
+- Runtime repository (`zcsr_runtime`): the 2.5D workspace reference compiles
+  against the runtime shell ABI header; the runtime process hosts its module
+  callbacks.
+
+The top level defaults `ZCSR_ENGINE_DIR` and `ZCSR_RUNTIME_DIR` to sibling
+checkouts and derives the matching `*_INCLUDE` paths from them; override a
+checkout layout with `-DZCSR_ENGINE_DIR=<path>` or `-DZCSR_RUNTIME_DIR=<path>`.
+No UIM source or header is compiled into the tools build.
+
+### Configure, build and test
+
+The build tree must stay outside the source tree; configure refuses in-repo
+builds so the checkout stays free of build output.
+
+```sh
+cmake -S zcsr_tools -B <out-of-tree-build> -DCMAKE_BUILD_TYPE=Release
+cmake --build <out-of-tree-build> --parallel
+ctest --test-dir <out-of-tree-build> --output-on-failure
+```
+
+CTest runs the C contract/module tests and the offline asset pipeline Python
+tests. The pipeline tests use the Python 3 standard library only; when no
+Python3 interpreter is found, that CTest entry is recorded as an explicit
+SKIP instead of being counted as a pass.
 
 ## License
 
