@@ -73,13 +73,11 @@ endif()
 enable_testing()
 
 # Tools are a separate repo; point these at the real repos.
-# Defaults use the engine repo root and the sibling runtime/UIM repos.
+# Defaults use the engine repo root and the sibling runtime repo.
 set(ZCSR_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../zero-coupling-signal-router" CACHE PATH "zcsr engine repo")
 set(ZCSR_RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../zcsr_runtime" CACHE PATH "zcsr runtime repo")
-set(ZCSR_UIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../UIM" CACHE PATH "UIM repo")
 set(ZCSR_ENGINE_INCLUDE "${ZCSR_ENGINE_DIR}/include" CACHE PATH "Path to zero-coupling-signal-router/include")
 set(ZCSR_RUNTIME_INCLUDE "${ZCSR_RUNTIME_DIR}/zcsr_runtime_shell/include" CACHE PATH "Path to zcsr_runtime/zcsr_runtime_shell/include")
-set(ZCSR_UIM_PAGE_MANAGER_INCLUDE "${ZCSR_UIM_DIR}/zcsr_ui_page_manager/include" CACHE PATH "Path to UIM/zcsr_ui_page_manager/include")
 
 # Tools are a separate repo. They consume the engine through its CMake
 # targets, never by compiling engine module .c files into tool executables.
@@ -142,3 +140,27 @@ install(FILES
 
 add_test(NAME layer_boundary
     COMMAND ${CMAKE_COMMAND} -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_layer_boundary.cmake")
+
+# Optional Python contract tests for the offline asset pipeline. Python3 is an
+# optional dependency: when the interpreter is absent the CTest entry is an
+# explicit SKIP (echo + SKIP_RETURN_CODE 0), never counted as a pass.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME asset_pipeline_python
+    COMMAND ${Python3_EXECUTABLE} -m unittest discover
+      -s "${CMAKE_CURRENT_SOURCE_DIR}/common/zcsr_asset_pipeline/tests"
+      -t "${CMAKE_CURRENT_SOURCE_DIR}/common"
+      -v)
+  set_tests_properties(asset_pipeline_python PROPERTIES
+    LABELS "python;asset_pipeline;fast"
+    ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/common")
+else()
+  add_test(NAME asset_pipeline_python
+    COMMAND ${CMAKE_COMMAND} -E echo
+      "SKIPPED [python]: Python3 Interpreter not found; asset pipeline Python tests skipped")
+  set_tests_properties(asset_pipeline_python PROPERTIES
+    SKIP_RETURN_CODE 0
+    TIMEOUT 3
+    LABELS "skip;python;asset_pipeline")
+  message(STATUS "CTest asset_pipeline_python registered as SKIPPED: Python3 Interpreter not found")
+endif()
