@@ -1,5 +1,5 @@
 # Continuous integration for zcsr_tools: configure + build + CTest on Linux.
-# Tools consume the engine through its CMake targets; the engine, runtime and UIM
+# Tools consume the engine through its CMake targets; the engine and runtime
 # repos are checked out as sibling directories so the default CMake paths
 # resolve. No engine module .c is compiled into a tool executable.
 name: ci
@@ -28,12 +28,6 @@ jobs:
           repository: ${{ env.ZCSR_OWNER }}/zcsr_runtime
           path: zcsr_runtime
 
-      - name: Check out UIM
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.ZCSR_OWNER }}/UIM
-          path: UIM
-
       - name: Check out tools
         uses: actions/checkout@v4
         with:
@@ -43,13 +37,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential g++ cmake pkg-config libgl1-mesa-dev python3
+            build-essential cmake pkg-config libgl1-mesa-dev python3
 
-      - name: Configure tools (out-of-tree)
+      - name: Configure tools (out-of-tree, headless)
         run: >-
           cmake -S zcsr_tools -B ${{ runner.temp }}/zcsr-tools-build
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_C_COMPILER=gcc
+          -DZCSR_LINUX_WINDOW_BACKEND=none
+          -DZCSR_AUDIO_BACKEND=none
 
       - name: Build
         run: cmake --build ${{ runner.temp }}/zcsr-tools-build --parallel
