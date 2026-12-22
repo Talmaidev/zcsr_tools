@@ -1,9 +1,10 @@
 #ifndef ZCSR_TOWER_DEFENSE_H
 #define ZCSR_TOWER_DEFENSE_H
-/* zcsr_tools / tower_defense：塔防大类独立模块。
- * 只保留塔防重复实现的波次调度与 lane 限制；棋盘几何和占用由
- * common/zcsr_game_two_dimensional 独立提供，调用方按需直接使用，
- * 本层不做二次包装，也不复制公共 2D 实现。 */
+/* zcsr_tools / tower_defense: tower-defense-specific module.
+ * It keeps only the wave scheduling and lane clamp shared by tower defenses;
+ * board geometry and occupancy are provided independently by
+ * common/zcsr_game_two_dimensional for the caller to use directly. This layer
+ * does not wrap them a second time or copy the shared 2D implementation. */
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -13,14 +14,14 @@ extern "C" {
 
 #define ZCSR_TOWER_DEFENSE_MAXIMUM_WAVES 128u
 
-/* 把调用方传入的 lane 限制在 [0, lane_count - 1]；lane_count 为 0 时返回 0。 */
+/* Clamp the caller-provided lane to [0, lane_count - 1]; returns 0 when lane_count is 0. */
 int32_t zcsr_tower_defense_lane_clamp(uint32_t lane_count, int32_t lane);
 
 typedef struct {
-    float delay_seconds;    /* 进入本波后到第一只单位的等待 */
-    float interval_seconds; /* 同波单位生成间隔 */
-    uint32_t unit_count;    /* 本波单位总数 */
-    uint32_t unit_kind;     /* 调用方定义的生成类型，0 表示无效 */
+    float delay_seconds;    /* wait from wave entry to the first unit */
+    float interval_seconds; /* spawn interval between units in the same wave */
+    uint32_t unit_count;    /* total unit count in this wave */
+    uint32_t unit_kind;     /* spawn kind defined by the caller; 0 means invalid */
 } zcsr_tower_defense_wave;
 
 typedef struct {
@@ -39,11 +40,12 @@ typedef struct {
     uint32_t spawned_index;
 } zcsr_tower_defense_spawn;
 
-/* 初始化空波次表。 */
+/* Initialize an empty wave table. */
 void zcsr_tower_defense_wave_schedule_initialize(
     zcsr_tower_defense_wave_schedule* schedule);
 
-/* 追加一波；顺序固定，不能插队。参数非法或容量满返回 false。 */
+/* Append a wave; order is fixed and waves cannot jump the queue. Returns
+ * false for invalid arguments or a full capacity. */
 bool zcsr_tower_defense_wave_schedule_add_wave(
     zcsr_tower_defense_wave_schedule* schedule,
     float delay_seconds,
@@ -51,18 +53,19 @@ bool zcsr_tower_defense_wave_schedule_add_wave(
     uint32_t unit_count,
     uint32_t unit_kind);
 
-/* 从第一波重新开始；第一波 delay 作为起始等待。 */
+/* Restart from the first wave; the first wave's delay is the initial wait. */
 void zcsr_tower_defense_wave_schedule_reset(
     zcsr_tower_defense_wave_schedule* schedule);
 
-/* 推进时间，最多产生一个生成事件；返回 true 表示 out_spawn 有效。
- * 调用方每帧可循环调用直到返回 false，以处理大 dt 或 0 间隔。 */
+/* Advance time and produce at most one spawn event; returns true when
+ * out_spawn is valid. The caller may call in a loop each frame until it
+ * returns false, to handle large dt or zero interval. */
 bool zcsr_tower_defense_wave_schedule_step_seconds(
     zcsr_tower_defense_wave_schedule* schedule,
     float delta_seconds,
     zcsr_tower_defense_spawn* out_spawn);
 
-/* 所有波次完成且最后一只已生成。 */
+/* All waves finished and the last unit has spawned. */
 bool zcsr_tower_defense_wave_schedule_is_complete(
     const zcsr_tower_defense_wave_schedule* schedule);
 

@@ -58,12 +58,12 @@ typedef struct {
     int mouse_seen;
     int last_mouse_x, last_mouse_y;
     float light_z;
-    int effects_quality;     /* 0 = 关装饰件（rugs），1 = 开 */
-    float view_distance;     /* 0..100，越大看得越远（zoom out） */
+    int effects_quality;     /* 0 = disable decor (rugs), 1 = enable */
+    float view_distance;     /* 0..100, larger means farther view (zoom out) */
     zcsr_gl_texture rug_tex; /* programmatic 64x64 fixture, host-owned */
     zcsr_gl_texture nmap_albedo_tex; /* solid albedo for the nmap demo */
     zcsr_gl_texture nmap_tex;        /* 64x64 tangent-space normal map */
-    /* 可复用场景组件（引擎层最小单位，demo 只传坐标） */
+    /* reusable scene component (smallest engine-layer unit; the demo passes coordinates only) */
     zcsr_light2d_floor* floor;
     zcsr_light2d_wall* wall;
     zcsr_light2d_box* box;
@@ -300,7 +300,7 @@ static unsigned int link_program(const char* tag, const char* vs, const char* fs
 static void project(const light_state* s, int cw, int ch,
                     float wx, float wy, float wz, float* sx, float* sy)
 {
-    /* 使用 zcsr_camera_2_5d_world_to_px() 避免重复实现；cw/ch 属于旧接口兼容参数。 */
+    /* Use zcsr_camera_2_5d_world_to_px() to avoid duplicating the implementation; cw/ch are legacy compatibility parameters. */
     (void)cw;
     (void)ch;
     (void)zcsr_camera_2_5d_world_to_px(&s->cam, wx, wy, wz, sx, sy);
@@ -355,7 +355,7 @@ static void paint_quad(light_state* s, zcsr_gl_renderer* r, int cw, int ch,
 static void draw_scene(light_state* s, zcsr_gl_renderer* r, int cw, int ch,
                        int low, float lx, float ly, float lz)
 {
-    /* 修复：不用 zcsr_gl_clear（它会强制切回 back buffer），改成在当前渲染目标上画全屏矩形 */
+    /* Fix: do not use zcsr_gl_clear (it forces a switch back to the back buffer); draw a full-screen rectangle on the current render target instead */
     if (low) {
         zcsr_gl_sprite bg = {0};
         bg.r = 0.02f; bg.g = 0.02f; bg.b = 0.02f; bg.a = 1.0f;
@@ -370,8 +370,9 @@ static void draw_scene(light_state* s, zcsr_gl_renderer* r, int cw, int ch,
         }
     }
 
-    /* floor / wall / box：HIGH 路径走引擎组件 API（只传坐标），LOW debug 路径保留
-     * 平面矩形轮廓（debug 形状不属于通用组件）。 */
+    /* floor / wall / box: the HIGH path uses the engine component API
+     * (coordinates only); the LOW debug path keeps the flat rectangle
+     * outline (debug shapes are not generic components). */
     if (!low) {
         zcsr_light2d_floor_render(s->floor, r);
         zcsr_light2d_wall_render(s->wall, r);
@@ -526,8 +527,9 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
     glBindVertexArray(0);
 
-    /* 根据视口大小计算合适的 PPU，让场景等比例填满视口（Contain Fit）
-     * 场景大小：宽度 12 单位（x 从 -2 到 10），深度 4 单位（y 从 -2 到 2）
+    /* Compute a suitable PPU from the viewport size so the scene fills the
+     * viewport proportionally (contain fit). Scene size: 12 units wide
+     * (x from -2 to 10), 4 units deep (y from -2 to 2)
      */
     float scene_w = 12.0f;
     float scene_h = 4.0f;
@@ -539,8 +541,9 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
         fprintf(stderr, "FAIL: camera init\n");
         return false;
     }
-    /* 视角高度可调：SHEAR_DEFAULT=0.5 等于俯仰 63.4 度（偏高的调试视角）。
-     * 真实游戏常要压低到 50-55 度，ZCSR_VIEW_PITCH 直接给角度。 */
+    /* View height is adjustable: SHEAR_DEFAULT=0.5 equals a 63.4-degree pitch
+     * (a debug view pitched high). Real games often lower it to 50-55 degrees;
+     * ZCSR_VIEW_PITCH takes the angle directly. */
     {
         const char* pv = getenv("ZCSR_VIEW_PITCH");
         if (pv && pv[0]) {
@@ -613,7 +616,7 @@ static bool light_module_init(zcsr_gl_renderer* r, int cw, int ch, void* user)
         }
     }
 
-    /* 可复用场景组件：demo 只传坐标，几何提交由引擎模块完成 */
+    /* reusable scene component: the demo passes coordinates only; geometry submission is done by the engine module */
     zcsr_light2d_floor_create(&s->floor);
     zcsr_light2d_floor_set_size(s->floor, FLOOR_MIN_X, FLOOR_MAX_X, FLOOR_MIN_Y, FLOOR_MAX_Y);
     zcsr_light2d_floor_set_tint(s->floor, 0.45f, 0.47f, 0.52f, 1.0f);
@@ -702,7 +705,7 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
         }
     }
 
-    /* 可移动自由灯：组件只存参数，to_zcsr_light() 填 zcsr_light 结构 */
+    /* movable free light: the component stores parameters only; to_zcsr_light() fills the zcsr_light struct */
     zcsr_light2d_light_set_position(s->mlight, lx, ly, lz);
     zcsr_light2d_light_to_zcsr_light(s->mlight, &light);
 
@@ -750,7 +753,7 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
     }
 
 
-    /* debug 信息输出到终端，不渲染到画面 */
+    /* debug info goes to the terminal, not onto the rendered frame */
     if ((s->frame_index % 60) == 0) {
         printf("[light] frame=%d L=(%.2f,%.2f,%.2f) tip=%.1f\n",
                s->frame_index, lx, ly, lz, 3.0f * BOX_MAX_X / lz);
@@ -788,7 +791,7 @@ static bool light_module_key(int key, void* user)
     }
 }
 
-/* 导出的 light2d 演示模块 */
+/* exported zcsr_light2d demo module */
 const zcsr_runtime_shell_module light2d_module = {
     "LIGHT 2.5D",
     &g_light,
@@ -798,10 +801,11 @@ const zcsr_runtime_shell_module light2d_module = {
     light_module_key,
 };
 
-/* light2d 模块初始化函数 */
-/* Effects Quality / View Distance 的真落点：
- * effects=0 时跳过 Q4 纹理地毯（draw_scene 里唯一可省的装饰件）；
- * view_distance 换算成相机 ppu：0..100 -> ppu 30..15，越大视野越远。 */
+/* zcsr_light2d module initialization function */
+/* Where Effects Quality / View Distance actually land:
+ * when effects=0, skip the Q4 texture rug (the only decor that draw_scene can
+ * omit); view_distance maps to camera ppu: 0..100 -> ppu 30..15, larger means
+ * a farther view. */
 bool zcsr_light2d_module_set_scene(int effects, float view_distance) {
     if (view_distance < 0.0f) view_distance = 0.0f;
     if (view_distance > 100.0f) view_distance = 100.0f;
@@ -811,9 +815,10 @@ bool zcsr_light2d_module_set_scene(int effects, float view_distance) {
     return true;
 }
 
-/* ---- 设置页的模块级落点 ------------------------------------------------
- * 设置页只存值；Graphics 的阴影/光照分辨率/后处理、Default FOV 要落在这里，
- * 否则就是"有 UI、有存盘、画面不变"。 */
+/* ---- module-level landing for the settings page ------------------------
+ * The settings page stores values only; Graphics shadow/lighting resolution
+ * /postprocessing and Default FOV must land here, otherwise it is "UI and save
+ * present, frame unchanged". */
 bool zcsr_light2d_module_set_render_options(int shadows, int light_scale_pct,
                                             int bloom, int ray_shadows) {
     if (!g_light.ctx) return false;
@@ -828,8 +833,9 @@ bool zcsr_light2d_module_set_render_options(int shadows, int light_scale_pct,
     return zcsr_light2d_set_options(g_light.ctx, &opt);
 }
 
-/* FOV 在 2.5D 正交切片里等价于俯仰角：FOV 大 -> 看得平 -> pitch 小。
- * 90° 对应现有 SHEAR_DEFAULT（pitch≈63.4°），按 0.3°/度线性拉开。 */
+/* In a 2.5D orthographic slice, FOV is equivalent to pitch: larger FOV ->
+ * flatter view -> smaller pitch. 90° matches the current SHEAR_DEFAULT
+ * (pitch≈63.4°), scaled linearly by 0.3° per degree. */
 bool zcsr_light2d_module_set_fov_deg(float fov_deg) {
     if (fov_deg < 30.0f) fov_deg = 30.0f;
     if (fov_deg > 150.0f) fov_deg = 150.0f;

@@ -89,9 +89,9 @@ if(NOT TARGET zcsr_platform)
   add_subdirectory(${ZCSR_ENGINE_DIR} "${CMAKE_CURRENT_BINARY_DIR}/zcsr_engine")
 endif()
 
-# 两层边界：
-# common/       通用必备功能，任何 2D/非 2D 游戏都能直接复用。
-# tower_defense/ 塔防大类必备功能，只有塔防语义，不含 PVZ 数值与美术。
+# Two-layer boundary:
+# common/          general reusable functionality that any 2D/non-2D game can reuse directly.
+# tower_defense/   tower-defense-specific layer: only tower-defense semantics, no PVZ balance numbers or art.
 add_subdirectory(common)
 add_subdirectory(tower_defense)
 
