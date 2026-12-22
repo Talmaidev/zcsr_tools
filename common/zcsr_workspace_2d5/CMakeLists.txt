@@ -9,10 +9,10 @@ project(zcsr_workspace_2d5 LANGUAGES C)
 #   - runtime shell ABI header zcsr_runtime_shell.h (module callbacks and the
 #     mouse-position hook).
 #
-# Link-time dependencies (engine Light2D/renderer/sprite/input targets and the
-# runtime shell) are resolved by the host process that links the module. This
-# repository builds no host executable, and the target is intentionally excluded
-# from the install package, so no link target is wired here.
+# Link-time dependencies: the engine Light2D/renderer/sprite/camera targets are
+# linked by the in-repo host test below and by the integrating product host;
+# the runtime shell supplies the mouse-position hook. The target is intentionally
+# excluded from the install package.
 add_library(zcsr_workspace_2d5 STATIC
     src/workspace_2d5.c
     src/light_key_contract.c)
@@ -32,8 +32,8 @@ endif()
 
 # Contract test: link the archive instead of recompiling light_key_contract.c,
 # so the contract translation unit is compiled once. The test references only
-# the classify/apply entry points, so the demo object file (which carries
-# unresolved engine/runtime symbols) is not pulled out of the static archive.
+# the classify/apply entry points, so the demo object file is not pulled out of
+# the static archive.
 if(ZCSR_ENGINE_INCLUDE)
   add_executable(light_key_contract_test tests/test_light_key_contract.c)
   target_link_libraries(light_key_contract_test PRIVATE zcsr_workspace_2d5)
@@ -41,4 +41,22 @@ if(ZCSR_ENGINE_INCLUDE)
       ${CMAKE_CURRENT_SOURCE_DIR}/include
       ${ZCSR_ENGINE_INCLUDE})
   add_test(NAME light_key_contract COMMAND light_key_contract_test)
+
+  # Host test: references the exported module descriptor and control surface, so
+  # workspace_2d5.o is pulled out of the archive and linked against the real
+  # engine targets. The test supplies the shell mouse hook itself and drives the
+  # host-independent initializer, control surface and module wiring. The GL-backed
+  # init/frame/shutdown paths remain the integrating host's responsibility.
+  add_executable(workspace_2d5_host_test tests/test_workspace_2d5.c)
+  target_include_directories(workspace_2d5_host_test PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/include
+      ${ZCSR_ENGINE_INCLUDE}
+      ${ZCSR_RUNTIME_INCLUDE})
+  target_link_libraries(workspace_2d5_host_test PRIVATE
+      zcsr_workspace_2d5
+      zcsr_light2d
+      zcsr_glrender
+      zcsr_sprite
+      zcsr_camera_2_5d)
+  add_test(NAME workspace_2d5_host COMMAND workspace_2d5_host_test)
 endif()

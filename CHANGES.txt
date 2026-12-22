@@ -14,7 +14,7 @@ scope
 
 2026-12-22
 - README: state the integrated CMake 3.21+ requirement, the inherited Android baseline (this repo has no Android target, NDK build or CI), the caller-filled bench series, the actual wave-schedule API, and the `<build-root>/<repo>/<preset>` build-tree layout
-- workspace_2d5: document that only the contract object is exercised by CTest; the demo object's link closure is resolved by the host process
+- workspace_2d5: add the `workspace_2d5_host` in-repo host test, which links the demo object against the real engine targets, drives the module initializer, control surface and wiring, and supplies the shell mouse hook; GL-backed init/frame/shutdown remain the integrating host's responsibility
 - mesh_convert: add the CLI invocation to both READMEs; state the pipeline is standard-library only, developed and tested on Python 3.13
 - CI: drop the unnecessary UIM checkout and g++, run headless with `ZCSR_LINUX_WINDOW_BACKEND=none` and `ZCSR_AUDIO_BACKEND=none`, keep python3 for the Python CTest
 - CTest: register the asset pipeline Python tests; Python3 is optional, and a missing interpreter registers an explicit SKIP instead of counting as a pass; Linux CI installs python3
