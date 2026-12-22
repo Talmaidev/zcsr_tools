@@ -1,7 +1,8 @@
 #ifndef ZCSR_BENCH_H
 #define ZCSR_BENCH_H
 /* zcsr_tools / zcsr_bench — generic benchmark runner.
- * The caller supplies the scenario step and clock; this module only measures and reports. */
+ * The caller supplies the scenario step and clock; this module only measures and reports.
+ * 通用 benchmark 运行器。调用方提供场景 step 和时钟；本模块只测量并汇总报告。 */
 #include <stdbool.h>
 #include <stdint.h>
 

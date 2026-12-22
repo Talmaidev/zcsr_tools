@@ -5,7 +5,11 @@
  * ONE box footprint 2<=x<=3, -0.5<=y<=0.5, H=2, ONE movable 3D point light
  * (mouse = x/y, W/S = z). Shadows = per-pixel segment-vs-prism (ray_shadows).
  * Debug insets show the G-buffer Position and Normal channels directly.
- * The occlusion cases are checked host-side at init. */
+ * The occlusion cases are checked host-side at init.
+ * 固定 2.5D light workspace 演示。世界坐标 X 东、Y 南、Z 上，地面 z=0；投影为
+ * GAME SHEAR（contract C）。场景含地面、一面真实高度接收墙、一个 box footprint
+ * 和一个可移动 3D 点光；阴影为逐像素 segment-vs-prism（ray_shadows）。调试 inset
+ * 直接显示 G-buffer Position/Normal；遮挡情形在 init 由 host 检查。 */
 #include "zcsr_runtime_shell.h"
 #include "zcsr/gl_render.h"
 #include "zcsr/input.h"
@@ -28,7 +32,7 @@
 
 extern void zcsr_runtime_shell_get_mouse_position(int* x, int* y);
 
-/* ---- world constants (demo scene) ---- */
+/* ---- World constants (demo scene) / 世界常量（演示场景） ---- */
 #define BOX_MIN_X 2.0f
 #define BOX_MAX_X 3.0f
 #define BOX_MIN_Y (-0.5f)

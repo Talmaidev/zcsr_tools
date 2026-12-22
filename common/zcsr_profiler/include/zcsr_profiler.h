@@ -1,7 +1,8 @@
 #ifndef ZCSR_PROFILER_H
 #define ZCSR_PROFILER_H
 /* zcsr_tools / zcsr_profiler — game-agnostic frame/counter profiler.
- * Fixed storage only: caller owns the profiler and the text buffer. */
+ * Fixed storage only: caller owns the profiler and the text buffer.
+ * 游戏无关的帧/计数器 profiler。只使用固定存储；profiler 和文本缓冲由调用方持有。 */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

@@ -80,7 +80,7 @@ instance names in `common/`; no dependency on `tower_defense/`.
 - 新非塔防游戏：只链接需要的 `common` 工具，不引入塔防层。
 - 调用方：网格坐标、占用与格子中心由 `zcsr_game_two_dimensional` 提供；lane 限制调用 `zcsr_tower_defense_lane_clamp`；波次状态保存在调用方持有的 `zcsr_tower_defense_wave_schedule` 结构中，依次调用 `zcsr_tower_defense_wave_schedule_initialize`、`zcsr_tower_defense_wave_schedule_add_wave`、`zcsr_tower_defense_wave_schedule_reset`、`zcsr_tower_defense_wave_schedule_step_seconds` 与 `zcsr_tower_defense_wave_schedule_is_complete`。工具层不复制调用方产品的格子除法、占用检查或波次循环。
 
-`tests/check_layer_boundary.cmake` 会在 CTest 中检查目录边界，防止后续把实例逻辑塞回通用层。`zcsr_bench` 只负责墙钟帧计时、调用方填入系列采样的汇总和 p50/p95/p99 报表，不内置 GPU 计时，也不是发布性能结论；跨引擎对比必须使用同一热机、同分辨率、同资产的单一控制变量表。
+`tests/check_layer_boundary.cmake` 会在 CTest 中检查目录边界，防止后续把实例逻辑塞回通用层。`zcsr_bench` 只负责墙钟帧计时、调用方填入系列采样的汇总和 p50/p95/p99 报表，不内置 GPU 计时，也不是发布性能结论；跨引擎对比必须使用同一次 `warm-up run`、同分辨率、同资产的单一控制变量表。
 
 ## Offline mesh conversion
 
