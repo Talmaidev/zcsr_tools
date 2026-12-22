@@ -13,6 +13,7 @@ scope
 - tests
 
 2026-12-22
+- comments: pair remaining workspace and overlay test comments; comments only, with no token, identifier, string or CMake parameter change
 - docs/comments: clarify `public API surface` and `native window surface` wording; comments and prose only, with no token or API change
 - build: migrate workspace build entry references from `tools/zcsr_build.py` to the POSIX sh `tools/zcsr_build.sh`; drop temporary Python checker-script references
 - comments: pair remaining benchmark, debug, profiler and workspace public comments; comments only, with no logic, string, identifier or CMake command/parameter change

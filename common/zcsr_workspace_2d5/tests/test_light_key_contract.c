@@ -1,5 +1,7 @@
 /* Contract test for the light demo key path. It injects engine ZCSR_KEY_*
- * values into the same classify/apply functions used by light_module_key(). */
+ * values into the same classify/apply functions used by light_module_key().
+ * light 演示按键路径契约测试：向 light_module_key() 使用的同一 classify/apply
+ * 函数注入引擎 ZCSR_KEY_* 值。 */
 #include "light_key_contract.h"
 #include "zcsr/input.h"
 

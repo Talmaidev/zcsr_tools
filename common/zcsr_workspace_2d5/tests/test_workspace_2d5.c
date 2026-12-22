@@ -1,7 +1,7 @@
 /* In-repo host-side test for the fixed 2.5D light workspace demo.
  *
  * The demo module exports a runtime-shell module descriptor (light2d_module)
- * plus a small control surface. This test acts as the minimal legal host: it
+ * plus a small public API surface. This test acts as the minimal legal host: it
  * links the real zcsr_workspace_2d5 archive so workspace_2d5.o (not only the
  * key-contract object) participates in the link, links the real engine
  * targets, and supplies the one runtime-shell hook the module calls outside
@@ -9,7 +9,12 @@
  *
  * The renderer, frame and shutdown paths own an OpenGL surface and an engine
  * renderer that only the integrating product host can provide; this test does
- * not fake them. It drives the host-independent initializer, control surface
+ * not fake them. It drives the host-independent initializer, public API surface
+ * 固定 2.5D light workspace 演示的仓内 host 侧测试。演示模块导出 runtime-shell
+ * 模块描述符和小型 public API surface；本测试作为最小合法 host，链接真实
+ * zcsr_workspace_2d5 archive、真实 engine targets，并提供模块在 renderer 之外
+ * 调用的固定鼠标位置获取钩子。renderer、frame 和 shutdown 所需 OpenGL surface
+ * 与 engine renderer 只能由集成产品 host 提供，测试不伪造这些依赖。
  * and module wiring and asserts deterministic camera pitch and callback state.
  */
 #include "zcsr_workspace_2d5.h"
