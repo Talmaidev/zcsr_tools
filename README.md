@@ -29,7 +29,7 @@ not force another tool target.
 
 - `zcsr_game_two_dimensional`: 2D point, grid, board coordinate and caller-owned
   occupancy view.
-- `zcsr_pathfinding`: graph A*/Dijkstra path solving and grid-specialized A*
+- `zcsr_pathfinding`: graph A*/Dijkstra pathfinding and grid-specialized A*
   with caller-owned workspace and output buffers.
 - `zcsr_rng`: deterministic xorshift32 numbers with caller-owned state.
 - `zcsr_flow_field`: uniform-cost grid integration/flow field with caller-owned
@@ -52,7 +52,7 @@ not force another tool target.
   CTest links the demo archive against the real engine targets and drives the
   host-independent module initializer, control surface and module wiring; the
   test supplies a fixed shell mouse hook. The GL-backed init, frame and shutdown
-  paths still require the runtime host with a live surface. The target is not
+  entry points still require the runtime host with a live surface. The target is not
   exported by the `zcsr_tools` install package.
 - `zcsr_asset_pipeline`: game-agnostic offline asset pipeline. It parses
   compiled reanim definitions, composes layers from recipe data, bakes GIF
@@ -116,8 +116,8 @@ checkout.
 
 ### Dependencies
 
-- Engine repository (`zero-coupling-signal-router`): renderer, Light2D, input,
-  sprite and contract headers, consumed through its CMake targets.
+- Engine repository (`zero-coupling-signal-router`): renderer, `zcsr_light2d`,
+  input, sprite and contract headers, consumed through its CMake targets.
 - Runtime repository (`zcsr_runtime`): the 2.5D workspace reference compiles
   against the runtime shell ABI header; the runtime process hosts its module
   callbacks.
@@ -141,7 +141,7 @@ for the fixed dependency order and defaults to an out-of-tree build under the
 system temporary directory. On POSIX shells (Linux, macOS, Git Bash, MSYS2,
 WSL) the same entry can be reached through `sh tools/zcsr_build.sh --only
 tools`; on Windows, run `python tools/zcsr_build.py` directly. The shell
-frontend does not add a second build path.
+frontend does not add a second build entry.
 
 A standalone configure keeps the build tree outside the source tree; configure
 refuses in-repo builds so the checkout stays free of build output. The agreed

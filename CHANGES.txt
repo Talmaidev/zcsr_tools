@@ -13,6 +13,8 @@ scope
 - tests
 
 2026-12-22
+- comments: restore bilingual Chinese counterpart for translated source and CMake comments; comments only, with no logic, string, identifier or CMake command/parameter change
+- docs: normalize selected tool terminology and prose wording without changing technical facts
 - comments: translate Chinese source and CMake comments to English professional wording; comments only, with no logic, string, identifier or CMake command/parameter change
 - docs: normalize README headings to English canonical wording and keep original English/ID symbols; no Chinese coined terminology
 - README: point platform verification at the engine `docs/PLATFORM_VERIFICATION.md` matrix, link the optional `tools/zcsr_build.sh` POSIX frontend, drop the duplicated standalone command sequence, and describe overlay backends without singling out macOS
@@ -29,7 +31,7 @@ scope
 
 2026-12-21
 - add a Linux CI workflow (configure + build + CTest, sibling engine/runtime checkouts)
-- workspace_2d5 demo: drop the Light2D SPOT demo block to match the engine's fail-closed SPOT removal
+- workspace_2d5 demo: drop the `zcsr_light2d` SPOT demo block to match the engine's fail-closed SPOT removal
 
 2026-12-19
 - README: document the `mesh_convert.py` OBJ/glTF/GLB-to-`.zcmesh` converter in the asset pipeline
