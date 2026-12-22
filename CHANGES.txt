@@ -13,6 +13,7 @@ scope
 - tests
 
 2026-12-22
+- docs: normalize README headings to English canonical wording and keep original English/ID symbols; no Chinese coined terminology
 - README: point platform verification at the engine `docs/PLATFORM_VERIFICATION.md` matrix, link the optional `tools/zcsr_build.sh` POSIX frontend, drop the duplicated standalone command sequence, and describe overlay backends without singling out macOS
 - debug overlay: compile `overlay_cocoa.m` and link the Cocoa framework on Apple; Windows and Linux builds stay pure C; document that the macOS backend has not built on a real Mac yet
 - CI: add the macOS job; README build commands point to the shared `zcsr/tools/zcsr_build.py` workspace entry
