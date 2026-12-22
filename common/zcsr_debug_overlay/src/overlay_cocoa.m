@@ -5,9 +5,12 @@
  * Cocoa's content-view origin is BOTTOM-left (y up); the zcsr layout uses TOP-left (y down,
  * like X11/Win32), so y is flipped against the view height below.
  *
- * NOTE: written without an Apple toolchain — NOT compiled here. Needs a Mac to build/verify;
- * exact pixel offsets may want tuning on-device. Uses immediate lockFocus drawing to mirror the
- * X11/Win32 backends; a custom NSView+drawRect is the longer-term "proper" path (see PR notes). */
+ * Status: the source path and the macOS CI job are present; this backend has
+ * not built or run on a real Mac from the Windows side, and the first real
+ * macOS build verification runs in the macOS CI job and on-device script after
+ * the next push. Exact pixel offsets may still need tuning on-device. The shim
+ * uses immediate lockFocus drawing to mirror the X11/Win32 backends; a custom
+ * NSView + drawRect is the longer-term path. */
 #if defined(__APPLE__)
 #import <Cocoa/Cocoa.h>
 #include "overlay_cocoa.h"

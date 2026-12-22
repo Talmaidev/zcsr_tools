@@ -42,7 +42,8 @@ not force another tool target.
 - `zcsr_profiler`: fixed-window FPS, counters and p95 HUD.
 - `zcsr_debug_overlay`: developer-only standalone debug view. It is not loaded
   into the product runtime and never becomes a second product window. Windows
-  (GDI) and macOS (Cocoa) provide a backend; Linux/Wayland has no overlay
+  (GDI) ships a backend; the macOS (Cocoa) backend source and CI configuration
+  are present but have not built on a real Mac yet. Linux/Wayland has no overlay
   backend in v1, so render and pointer hooks are no-ops there.
 - `zcsr_debug_draw`: debug primitive command buffer.
 - `zcsr_workspace_2d5`: fixed 2.5D light workspace reference. It is not scene
@@ -105,7 +106,10 @@ The tool layer maintains only the current mainstream baseline: Windows 10+,
 macOS 15+, Linux 2026 / SteamOS current PC baseline. Android 13+ (API 33+) is an
 inherited product-family maintenance baseline; this repository ships no Android
 target, NDK build or CI, and the tool code carries no compatibility gate for
-older systems.
+older systems. macOS source paths and the macOS CI job are present; this change
+has not built or run on a real Mac from the Windows side, and the first real
+macOS build verification runs in the macOS CI job and on-device script after the
+next push. The baseline wording does not claim macOS has already been verified here.
 
 ### Dependencies
 
@@ -119,18 +123,31 @@ The top level defaults `ZCSR_ENGINE_DIR` and `ZCSR_RUNTIME_DIR` to sibling
 checkouts and derives the matching `*_INCLUDE` paths from them; override a
 checkout layout with `-DZCSR_ENGINE_DIR=<path>` or `-DZCSR_RUNTIME_DIR=<path>`.
 
-### Configure, build and test
+### Workspace build entry
+
+The canonical way to build a multi-repo checkout is the meta-repo entry script,
+run from the workspace root:
+
+```sh
+python tools/zcsr_build.py --only tools --build-root <build-root> --config Release
+```
+
+`--only` accepts `engine`, `UIM`, `runtime`, `editor`, `tools`, or `all`;
+`--build-root` and `--config` are optional. The script reads `components.json`
+for the fixed dependency order and defaults to an out-of-tree build under the
+system temporary directory.
+
+### Standalone CMake
 
 The build tree must stay outside the source tree; configure refuses in-repo
 builds so the checkout stays free of build output. The agreed layout is
 `<build-root>/<repo>/<preset>`; the default build root derived from the checkout
-is `<checkout-parent>/build/zcsr`, so the default tree is
-`build/zcsr/zcsr_tools/<preset>` (for example `main`).
+is `<checkout-parent>/build/zcsr`.
 
 ```sh
-cmake -S zcsr_tools -B <build-root>/zcsr_tools/main -DCMAKE_BUILD_TYPE=Release
-cmake --build <build-root>/zcsr_tools/main --parallel
-ctest --test-dir <build-root>/zcsr_tools/main --output-on-failure
+cmake -S . -B <build-root>/zcsr_tools/<preset> -DCMAKE_BUILD_TYPE=Release
+cmake --build <build-root>/zcsr_tools/<preset> --parallel
+ctest --test-dir <build-root>/zcsr_tools/<preset> --output-on-failure
 ```
 
 CTest runs the C contract/module tests and the offline asset pipeline Python
