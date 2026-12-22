@@ -13,6 +13,7 @@ scope
 - tests
 
 2026-12-22
+- build: migrate workspace build entry references from `tools/zcsr_build.py` to the POSIX sh `tools/zcsr_build.sh`; drop temporary Python checker-script references
 - comments: pair remaining benchmark, debug, profiler and workspace public comments; comments only, with no logic, string, identifier or CMake command/parameter change
 - comments: restore bilingual Chinese counterpart for translated source and CMake comments; comments only, with no logic, string, identifier or CMake command/parameter change
 - docs: normalize selected tool terminology and prose wording without changing technical facts
@@ -20,7 +21,7 @@ scope
 - docs: normalize README headings to English canonical wording and keep original English/ID symbols; no Chinese coined terminology
 - README: point platform verification at the engine `docs/PLATFORM_VERIFICATION.md` matrix, link the optional `tools/zcsr_build.sh` POSIX frontend, drop the duplicated standalone command sequence, and describe overlay backends without singling out macOS
 - debug overlay: compile `overlay_cocoa.m` and link the Cocoa framework on Apple; Windows and Linux builds stay pure C; document that the macOS backend has not built on a real Mac yet
-- CI: add the macOS job; README build commands point to the shared `zcsr/tools/zcsr_build.py` workspace entry
+- CI: add the macOS job; README build commands use the shared `zcsr/tools/zcsr_build.sh` workspace entry
 - README: state the integrated CMake 3.21+ requirement, the inherited Android baseline (this repo has no Android target, NDK build or CI), the caller-filled bench series, the actual wave-schedule API, and the `<build-root>/<repo>/<preset>` build-tree layout
 - workspace_2d5: add the `workspace_2d5_host` in-repo host test, which links the demo object against the real engine targets, drives the module initializer, control surface and wiring, and supplies the shell mouse hook; GL-backed init/frame/shutdown remain the integrating host's responsibility
 - mesh_convert: add the CLI invocation to both READMEs; state the pipeline is standard-library only, developed and tested on Python 3.13
