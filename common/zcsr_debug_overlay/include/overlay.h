@@ -1,7 +1,8 @@
 #ifndef ZCSR_OVERLAY_H
 #define ZCSR_OVERLAY_H
 /* zcsr_tools / zcsr_debug_overlay — native debug overlay window.
- * Renders ONLY: text, one bitmap image, up to 3 buttons. GDI/X11/Cocoa only. */
+ * Renders ONLY: text, one bitmap image, up to 3 buttons. GDI/X11/Cocoa only.
+ * 原生调试 overlay 窗口。只渲染文本、一张位图和最多三个按钮；仅支持 GDI/X11/Cocoa。 */
 #include "zcsr/platform.h"
 #include <stdbool.h>
 

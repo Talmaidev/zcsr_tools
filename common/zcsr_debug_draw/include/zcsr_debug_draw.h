@@ -1,7 +1,8 @@
 #ifndef ZCSR_DEBUG_DRAW_H
 #define ZCSR_DEBUG_DRAW_H
 /* zcsr_tools / zcsr_debug_draw — backend-agnostic debug primitive command buffer.
- * No heap, fixed capacity, caller owns text pointers and the draw state. */
+ * No heap, fixed capacity, caller owns text pointers and the draw state.
+ * 后端无关的调试图元命令缓冲。无堆分配、固定容量；文本指针和绘制状态由调用方持有。 */
 #include <stdbool.h>
 #include <stdint.h>
 
