@@ -5,7 +5,9 @@
  * flow field over a general uniform-cost grid: build the integration field
  * first, then write the per-cell direction.
  * The caller supplies all storage; this module allocates no memory and has
- * no knowledge of game rules, entities or combat semantics. */
+ * no knowledge of game rules, entities or combat semantics.
+ * 通用均匀代价网格的 flow field：先构建 integration field，再写入每格方向。
+ * 调用方提供全部存储；本模块不分配内存，不知道游戏规则、实体或战斗语义。 */
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -37,7 +39,10 @@ typedef struct {
 /* Build the integration field and direction field starting from
  * target_x/target_y. Only four-neighbor, unit cost is supported; cost is
  * filled by the caller. The return value reports whether the arguments are
- * valid; unreachable cells keep UNREACHABLE and a zero direction. */
+ * valid; unreachable cells keep UNREACHABLE and a zero direction.
+ * 构建从 target_x/target_y 出发的 integration field 和方向场。
+ * 只支持四邻域、单位代价；cost 由调用方填充。
+ * 返回值表示参数是否有效；不可达格子保持 UNREACHABLE 和零方向。 */
 bool zcsr_flow_field_build(
     zcsr_flow_field* field,
     uint32_t width,
@@ -53,7 +58,9 @@ bool zcsr_flow_field_build(
 
 /* Sample world coordinates to cell directions; out-of-range coordinates are
  * clamped to the boundary cell. out_dx/out_dy each have length count and are
- * supplied by the caller. */
+ * supplied by the caller.
+ * 将世界坐标采样为格子方向；越界坐标夹到边界格子。
+ * out_dx/out_dy 长度均为 count，调用方提供。 */
 void zcsr_flow_field_sample(
     const zcsr_flow_field* field,
     const zcsr_flow_field_point* points,

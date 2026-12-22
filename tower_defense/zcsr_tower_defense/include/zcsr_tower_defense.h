@@ -4,7 +4,11 @@
  * It keeps only the wave scheduling and lane clamp shared by tower defenses;
  * board geometry and occupancy are provided independently by
  * common/zcsr_game_two_dimensional for the caller to use directly. This layer
- * does not wrap them a second time or copy the shared 2D implementation. */
+ * does not wrap them a second time or copy the shared 2D implementation.
+ * zcsr_tools / tower_defense：塔防大类独立模块。
+ * 只保留塔防重复实现的波次调度与 lane 限制；棋盘几何和占用由
+ * common/zcsr_game_two_dimensional 独立提供，调用方按需直接使用，
+ * 本层不做二次包装，也不复制公共 2D 实现。 */
 #include <stdbool.h>
 #include <stdint.h>
 

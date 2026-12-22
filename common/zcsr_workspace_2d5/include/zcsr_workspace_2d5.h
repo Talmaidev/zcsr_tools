@@ -15,7 +15,7 @@ extern "C" {
  * view_distance: 0..100, larger = farther view (zoom out). */
 bool  zcsr_light2d_module_set_scene(int effects, float view_distance);
 
-/* shadows/light_scale_pct/bloom/ray_shadows map to the Light2D options. */
+/* shadows/light_scale_pct/bloom/ray_shadows map to the `zcsr_light2d` options. */
 bool  zcsr_light2d_module_set_render_options(int shadows, int light_scale_pct,
                                              int bloom, int ray_shadows);
 

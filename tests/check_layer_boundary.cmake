@@ -2,6 +2,8 @@
 # common may hold only general capabilities; tower_defense may hold only
 # tower-defense-general capabilities, and no PVZ-specific noun may leak into
 # the tools layer.
+# zcsr_tools 分层边界检查。
+# common 只能放通用能力；tower_defense 只能放塔防通用能力，不能把 PVZ 名词泄漏进工具层。
 
 set(common_directory "${CMAKE_CURRENT_LIST_DIR}/../common")
 set(tower_defense_directory "${CMAKE_CURRENT_LIST_DIR}/../tower_defense")
