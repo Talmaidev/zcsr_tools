@@ -1,6 +1,6 @@
 #ifndef ZCSR_WORKSPACE_2D5_H
 #define ZCSR_WORKSPACE_2D5_H
-/* zcsr_tools / zcsr_workspace_2d5 — public control surface for the fixed 2.5D
+/* zcsr_tools / zcsr_workspace_2d5 — public API surface for the fixed 2.5D
  * light workspace demonstration. This is not a general scene authoring API.
  * It sets a fixed floor/wall/box demonstration, render options and camera
  * pitch. The demo frame is driven by zcsr_runtime_shell; these entry points do

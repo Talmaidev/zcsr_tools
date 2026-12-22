@@ -7,8 +7,8 @@ target_include_directories(zcsr_debug_overlay PUBLIC
 if(ZCSR_ENGINE_INCLUDE)
   target_include_directories(zcsr_debug_overlay PUBLIC $<BUILD_INTERFACE:${ZCSR_ENGINE_INCLUDE}>)
 endif()
-# overlay only needs the public zcsr/platform.h surface; consume the engine
-# target instead of compiling platform_common.c/platform_win32.c into tools.
+# The overlay only needs the public zcsr/platform.h API surface; consume the
+# engine target instead of compiling platform_common.c/platform_win32.c into tools.
 target_link_libraries(zcsr_debug_overlay PUBLIC zcsr_platform)
 if(WIN32)
   target_link_libraries(zcsr_debug_overlay PUBLIC user32 gdi32)

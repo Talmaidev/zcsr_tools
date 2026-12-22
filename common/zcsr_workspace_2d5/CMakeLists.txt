@@ -42,10 +42,10 @@ if(ZCSR_ENGINE_INCLUDE)
       ${ZCSR_ENGINE_INCLUDE})
   add_test(NAME light_key_contract COMMAND light_key_contract_test)
 
-  # Host test: references the exported module descriptor and control surface, so
-  # workspace_2d5.o is pulled out of the archive and linked against the real
+  # Host test: references the exported module descriptor and public API surface,
+  # so workspace_2d5.o is pulled out of the archive and linked against the real
   # engine targets. The test supplies the shell mouse hook itself and drives the
-  # host-independent initializer, control surface and module wiring. The GL-backed
+  # host-independent initializer, public API surface and module wiring. The GL-backed
   # init/frame/shutdown paths remain the integrating host's responsibility.
   add_executable(workspace_2d5_host_test tests/test_workspace_2d5.c)
   target_include_directories(workspace_2d5_host_test PRIVATE
