@@ -41,10 +41,11 @@ not force another tool target.
   the GPU itself.
 - `zcsr_profiler`: fixed-window FPS, counters and p95 HUD.
 - `zcsr_debug_overlay`: developer-only standalone debug view. It is not loaded
-  into the product runtime and never becomes a second product window. Windows
-  (GDI) ships a backend; the macOS (Cocoa) backend source and CI configuration
-  are present but have not built on a real Mac yet. Linux/Wayland has no overlay
-  backend in v1, so render and pointer hooks are no-ops there.
+  into the product runtime and never becomes a second product window. Backends
+  follow the repository CMake branches: Win32/GDI on Windows, Cocoa on Apple,
+  and no overlay backend on Linux/Wayland in v1, where render and pointer hooks
+  are no-ops. Per-system build and verification status is recorded in the
+  engine platform matrix referenced below.
 - `zcsr_debug_draw`: debug primitive command buffer.
 - `zcsr_workspace_2d5`: fixed 2.5D light workspace reference. It is not scene
   authoring and it is not linked by the editor today. The `workspace_2d5_host`
@@ -103,13 +104,15 @@ CMake 3.21 or newer. The tools' own `CMakeLists.txt` files declare a file-level
 minimum of 3.16, but that does not lower the integrated requirement.
 
 The tool layer maintains only the current mainstream baseline: Windows 10+,
-macOS 15+, Linux 2026 / SteamOS current PC baseline. Android 13+ (API 33+) is an
-inherited product-family maintenance baseline; this repository ships no Android
-target, NDK build or CI, and the tool code carries no compatibility gate for
-older systems. macOS source paths and the macOS CI job are present; this change
-has not built or run on a real Mac from the Windows side, and the first real
-macOS build verification runs in the macOS CI job and on-device script after the
-next push. The baseline wording does not claim macOS has already been verified here.
+macOS 15+, Android 13+ (API 33+), Linux 2026 / SteamOS current PC baseline.
+This repository ships no Android target, NDK build or CI, and the tool code
+carries no compatibility gate for older systems. Per-system backends,
+dependencies, verification evidence and unverified items are recorded in the
+single engine repository matrix:
+`zero-coupling-signal-router/docs/PLATFORM_VERIFICATION.md`. This repository's
+CI includes Linux and macOS jobs; a real build and run on each system is
+evidenced by that CI job and on-device verification, not by the Windows-side
+checkout.
 
 ### Dependencies
 
@@ -129,26 +132,21 @@ The canonical way to build a multi-repo checkout is the meta-repo entry script,
 run from the workspace root:
 
 ```sh
-python tools/zcsr_build.py --only tools --build-root <build-root> --config Release
+python tools/zcsr_build.py --only tools
 ```
 
 `--only` accepts `engine`, `UIM`, `runtime`, `editor`, `tools`, or `all`;
 `--build-root` and `--config` are optional. The script reads `components.json`
 for the fixed dependency order and defaults to an out-of-tree build under the
-system temporary directory.
+system temporary directory. On POSIX shells (Linux, macOS, Git Bash, MSYS2,
+WSL) the same entry can be reached through `sh tools/zcsr_build.sh --only
+tools`; on Windows, run `python tools/zcsr_build.py` directly. The shell
+frontend does not add a second build path.
 
-### Standalone CMake
-
-The build tree must stay outside the source tree; configure refuses in-repo
-builds so the checkout stays free of build output. The agreed layout is
-`<build-root>/<repo>/<preset>`; the default build root derived from the checkout
-is `<checkout-parent>/build/zcsr`.
-
-```sh
-cmake -S . -B <build-root>/zcsr_tools/<preset> -DCMAKE_BUILD_TYPE=Release
-cmake --build <build-root>/zcsr_tools/<preset> --parallel
-ctest --test-dir <build-root>/zcsr_tools/<preset> --output-on-failure
-```
+A standalone configure keeps the build tree outside the source tree; configure
+refuses in-repo builds so the checkout stays free of build output. The agreed
+layout is `<build-root>/<repo>/<preset>`; the default build root derived from
+the checkout is `<checkout-parent>/build/zcsr`.
 
 CTest runs the C contract/module tests and the offline asset pipeline Python
 tests. The pipeline tests use the Python 3 standard library only; when no
