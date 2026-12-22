@@ -74,7 +74,7 @@ instance names in `common/`; no dependency on `tower_defense/`.
 
 约束：不出现 `pvz`、`plant`、`zombie`、`sun` 等实例名词；不读取 PVZ 数据、美术或数值。卡片经济、阳光消费、冷却、特殊技能、flag/boss 事件属于 game 内独立管理，不进工具层。
 
-## 消费方式
+## Integration
 
 - 新塔防游戏：按需同时链接 `zcsr_tower_defense` 和 `zcsr_game_two_dimensional`；两个模块独立，不强制一条链，也不互相包装。
 - 新非塔防游戏：只链接需要的 `common` 工具，不引入塔防层。
