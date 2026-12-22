@@ -46,13 +46,12 @@ not force another tool target.
   backend in v1, so render and pointer hooks are no-ops there.
 - `zcsr_debug_draw`: debug primitive command buffer.
 - `zcsr_workspace_2d5`: fixed 2.5D light workspace reference. It is not scene
-  authoring and it is not linked by the editor today. The library compiles the
-  demo module into a static archive at build time, but no test in this
-  repository links that module: the CTest here covers only the key
-  classify/apply contract, and the demo object's engine and runtime-shell
-  symbols are resolved by the host process that links the module, which this
-  repository does not provide. The target is not exported by the `zcsr_tools`
-  install package.
+  authoring and it is not linked by the editor today. The `workspace_2d5_host`
+  CTest links the demo archive against the real engine targets and drives the
+  host-independent module initializer, control surface and module wiring; the
+  test supplies a fixed shell mouse hook. The GL-backed init, frame and shutdown
+  paths still require the runtime host with a live surface. The target is not
+  exported by the `zcsr_tools` install package.
 - `zcsr_asset_pipeline`: game-agnostic offline asset pipeline. It parses
   compiled reanim definitions, composes layers from recipe data, bakes GIF
   sources into strips, packs strips into atlas pages, and converts external 3D

@@ -108,11 +108,10 @@ set(ZCSR_TOOL_TARGETS
   zcsr_profiler
   zcsr_tower_defense)
 # zcsr_workspace_2d5 is a fixed 2.5D reference/demo that consumes the runtime
-# shell ABI and engine targets. Its demo object is compiled into the archive,
-# but no test here links it: the contract test pulls only the classify/apply
-# object. The target is excluded from the install/export package; linking the
-# archive without the runtime shell and engine targets leaves unresolved
-# symbols for downstream consumers.
+# shell ABI and engine targets. The workspace_2d5_host CTest links the demo
+# object against the engine targets and supplies the shell mouse hook; the
+# target is excluded from the install/export package, and linking the archive
+# without those targets leaves unresolved symbols for downstream consumers.
 install(TARGETS ${ZCSR_TOOL_TARGETS}
   EXPORT zcsr_toolsTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
