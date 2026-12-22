@@ -747,7 +747,7 @@ def render_preview(
     """Software-rasterize a tiny Lambert preview PNG (pure stdlib).
 
     Camera auto-frames the bounding box along +Z looking at the center;
-    z-buffer消隐, directional light + ambient, dark background.
+    z-buffer hidden-surface removal, directional light + ambient, dark background.
     """
     _validate(vertices, indices)
     size = max(16, int(size))

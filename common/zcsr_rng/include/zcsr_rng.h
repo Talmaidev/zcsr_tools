@@ -2,8 +2,9 @@
 #define ZCSR_RNG_H
 
 /* zcsr_tools / common / rng
- * 确定性 xorshift32 随机数；调用方持有状态，不分配内存。
- * 只提供数值序列，不包含任何游戏规则或随机事件语义。 */
+ * Deterministic xorshift32 random numbers; the caller holds the state and
+ * this module allocates no memory. It provides only a numeric sequence, no
+ * game rules or random-event semantics. */
 
 #include <stdint.h>
 
