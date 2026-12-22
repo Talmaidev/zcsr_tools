@@ -5,7 +5,10 @@
  * Broadphase over a general uniform grid: index AABBs into the grid and
  * support point/AABB candidate queries. It produces spatial candidates
  * only; it does not resolve collisions, select targets or compute damage,
- * and all storage is supplied by the caller. This module allocates no memory. */
+ * and all storage is supplied by the caller. This module allocates no memory.
+ * 通用均匀网格 broadphase：把 AABB 索引到网格，支持点/AABB 候选查询。
+ * 只做空间候选，不判断碰撞、不选择目标、不计算伤害；所有存储由调用方提供。
+ * 本模块不分配内存。 */
 
 #include <stdbool.h>
 #include <stdint.h>

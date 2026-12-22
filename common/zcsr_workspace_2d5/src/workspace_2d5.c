@@ -744,8 +744,9 @@ static void light_module_frame(zcsr_gl_renderer* r, int cw, int ch, void* user)
         }
     }
 
-    /* The former SPOT demo block was removed: Light2D SPOT is not part of the
-     * v1 light contract and zcsr_light2d_add_light rejects it fail-closed. */
+    /* The former SPOT demo block was removed: `zcsr_light2d` SPOT is not part
+     * of the v1 lighting contract and zcsr_light2d_add_light rejects it
+     * fail-closed. */
 
     if (!zcsr_light2d_end_lighting(s->ctx)) {
         fprintf(stderr, "FAIL: end lighting\n");

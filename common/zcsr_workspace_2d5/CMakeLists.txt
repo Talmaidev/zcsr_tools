@@ -9,7 +9,7 @@ project(zcsr_workspace_2d5 LANGUAGES C)
 #   - runtime shell ABI header zcsr_runtime_shell.h (module callbacks and the
 #     mouse-position hook).
 #
-# Link-time dependencies: the engine Light2D/renderer/sprite/camera targets are
+# Link-time dependencies: the engine `zcsr_light2d`/renderer/sprite/camera targets are
 # linked by the in-repo host test below and by the integrating product host;
 # the runtime shell supplies the mouse-position hook. The target is intentionally
 # excluded from the install package.
