@@ -50,9 +50,9 @@ not force another tool target.
 - `zcsr_workspace_2d5`: fixed 2.5D light workspace reference. It is not scene
   authoring and it is not linked by the editor today. The `workspace_2d5_host`
   CTest links the demo archive against the real engine targets and drives the
-  host-independent module initializer, control surface and module wiring; the
+  host-independent module initializer, public API surface and module wiring; the
   test supplies a fixed shell mouse hook. The GL-backed init, frame and shutdown
-  entry points still require the runtime host with a live surface. The target is not
+  entry points still require the runtime host with a live native window surface. The target is not
   exported by the `zcsr_tools` install package.
 - `zcsr_asset_pipeline`: game-agnostic offline asset pipeline. It parses
   compiled reanim definitions, composes layers from recipe data, bakes GIF
