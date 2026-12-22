@@ -1,5 +1,7 @@
 /* end-to-end integration test: overlay click -> signal router -> HSM -> state buffer.
- * Runs headless: on_pointer is pure hit-test (no display needed); only render() needs a surface. */
+ * Runs headless: on_pointer is pure hit-test (no display needed); only render() needs a surface.
+ * 端到端集成测试：overlay 点击 -> signal router -> HSM -> state buffer。无头运行时
+ * on_pointer 是纯命中测试，不需要显示；只有 render() 需要 surface。 */
 #include "zcsr/state_buffer.h"
 #include "overlay.h"
 #include "zcsr/hsm.h"
