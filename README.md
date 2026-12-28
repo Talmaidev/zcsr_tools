@@ -36,6 +36,12 @@ not force another tool target.
   cost, distance, queue and direction storage.
 - `zcsr_spatial_grid`: uniform-grid broadphase for caller-owned AABBs, with
   point and AABB candidate queries; it does not decide collisions or targets.
+- `zcsr_input_map`: platform-neutral key-to-Command-ID binding table with a
+  scope stack, conflict resolution and stable text serialization; outputs a
+  Command ID or a structured rejection with diagnostics.
+- `zcsr_wheel_select`: fixed-capacity radial-menu / emote-wheel state machine
+  for sector highlight, commit and cancel; sector layout and drawing stay on
+  the UIM side.
 - `zcsr_bench`: wall-clock frame timing plus caller-filled per-frame series
   (CPU submit, GPU timer, …) and p50/p95/p99 report; the module does not time
   the GPU itself.

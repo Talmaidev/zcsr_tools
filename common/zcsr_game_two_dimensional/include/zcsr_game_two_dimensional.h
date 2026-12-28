@@ -2,8 +2,8 @@
 #define ZCSR_GAME_TWO_DIMENSIONAL_H
 /* zcsr_tools / common / game two dimensional
  * General 2D geometry: points, cells, fixed-capacity board coordinates and
- * an occupancy view stored by the caller. No tower defense, plant, zombie,
- * sunlight or other specific game semantics are included here.
+ * an occupancy view stored by the caller. It carries no tower-defense genre,
+ * character-unit, resource-gathering or other specific game semantics.
  * 通用 2D 几何：点、格子、固定容量棋盘坐标与调用方存储的占用视图。
  * 这里不包含塔防、植物、僵尸、阳光或任何具体游戏语义。 */
 #include <stdbool.h>

@@ -106,6 +106,8 @@ set(ZCSR_TOOL_TARGETS
   zcsr_flow_field
   zcsr_spatial_grid
   zcsr_profiler
+  zcsr_input_map
+  zcsr_wheel_select
   zcsr_tower_defense)
 # zcsr_workspace_2d5 is a fixed 2.5D reference/demo that consumes the runtime
 # shell ABI and engine targets. The workspace_2d5_host CTest links the demo
