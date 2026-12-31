@@ -94,6 +94,9 @@ endif()
 # tower_defense/   tower-defense-specific layer: only tower-defense semantics, no PVZ balance numbers or art.
 add_subdirectory(common)
 add_subdirectory(tower_defense)
+add_subdirectory(card)
+add_subdirectory(competitive_3d)
+add_subdirectory(open_world)
 
 # --- Install / export package -------------------------------------------------
 set(ZCSR_TOOL_TARGETS
@@ -108,7 +111,14 @@ set(ZCSR_TOOL_TARGETS
   zcsr_profiler
   zcsr_input_map
   zcsr_wheel_select
-  zcsr_tower_defense)
+  zcsr_tower_defense
+  zcsr_card
+  zcsr_competitive_3d
+  zcsr_open_world_quest
+  zcsr_open_world_dialogue
+  zcsr_open_world_inventory
+  zcsr_open_world_party
+  zcsr_open_world_interaction)
 # zcsr_workspace_2d5 is a fixed 2.5D reference/demo that consumes the runtime
 # shell ABI and engine targets. The workspace_2d5_host CTest links the demo
 # object against the engine targets and supplies the shell mouse hook; the
@@ -122,7 +132,10 @@ install(TARGETS ${ZCSR_TOOL_TARGETS}
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 file(GLOB ZCSR_TOOL_INCLUDE_DIRS
   ${CMAKE_CURRENT_SOURCE_DIR}/common/*/include
-  ${CMAKE_CURRENT_SOURCE_DIR}/tower_defense/*/include)
+  ${CMAKE_CURRENT_SOURCE_DIR}/tower_defense/*/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/card/*/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/competitive_3d/*/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/open_world/*/include)
 list(FILTER ZCSR_TOOL_INCLUDE_DIRS EXCLUDE REGEX "zcsr_workspace_2d5")
 foreach(dir ${ZCSR_TOOL_INCLUDE_DIRS})
   install(DIRECTORY "${dir}/" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

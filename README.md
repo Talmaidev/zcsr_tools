@@ -158,6 +158,14 @@ tests. The pipeline tests use the Python 3 standard library only; when no
 Python3 interpreter is found, that CTest entry is recorded as an explicit
 SKIP instead of being counted as a pass.
 
+## Domain packs
+
+- `card/zcsr_card`：卡牌区域/牌堆、抽牌/洗牌/调度、堆叠与出牌提交。
+- `competitive_3d/zcsr_competitive_3d`：对局/回合、队伍槽位、复活倒计时、比分与占领区状态。
+- `open_world/zcsr_open_world_{quest,dialogue,inventory,party,interaction}`：任务、对话图、背包、队伍与交互筛选。
+- `tower_defense/zcsr_tower_defense`：波次、放置合法性、索敌策略、路径进度、升级/出售。
+- `tests/check_layer_boundary.cmake` 检查领域包之间不互相 include、不依赖 UIM，并禁止 PVZ 专有词泄漏到通用包。
+
 ## License
 
 本项目按 GNU Affero General Public License v3.0（AGPL-3.0）授权，完整许可证文本见仓库根目录 `LICENSE`。版权行：Copyright (C) 2026 Talmaidev。

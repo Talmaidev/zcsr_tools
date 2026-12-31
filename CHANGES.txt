@@ -1,4 +1,8 @@
 ZCSR Tools change notes
+2026-12-31
+- added domain packs `card/zcsr_card`, `competitive_3d/zcsr_competitive_3d` and `open_world/zcsr_open_world_{quest,dialogue,inventory,party,interaction}`; extended `tower_defense` (placement/target policy/path/upgrade-sell); registered in `ZCSR_TOOL_TARGETS` + include exports
+- tests: `test_card`, `test_competitive_3d`, `test_open_world_*`, extended `test_tower_defense` (CTest, not installed); `tests/check_layer_boundary.cmake` now also checks PVZ words, cross-pack includes and UIM independence
+
 2026-11-21
 
 history
